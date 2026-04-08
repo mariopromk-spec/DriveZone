@@ -1,0 +1,16 @@
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET);
+
+export default async function handler(req, res) {
+    const { amount } = req.body;
+
+    const paymentIntent = await stripe.paymentIntents.create({
+        amount,
+        currency: "uah"
+    });
+
+    res.status(200).json({
+        clientSecret: paymentIntent.client_secret
+    });
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AutoParts Shop</title>
+
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+body { font-family: Arial; padding:20px; }
+.products { display:grid; grid-template-columns: repeat(2,1fr); gap:10px;}
+.product { border:1px solid #ccc; padding:10px;}
+button { background:green;color:white;padding:10px;border:none;}
+</style>
+</head>
+
+<body>
+
+<h1>🚗 AutoParts Shop</h1>
+
+<div class="products">
+  <div class="product">
+    <h3>Тормозные колодки</h3>
+    <p>1200 грн</p>
+    <button onclick="buy(120000)">Купить</button>
+  </div>
+</div>
+
+<script>
+const stripe = Stripe("pk_test_ТВОЙ_KEY");
+
+async function buy(amount){
+    const res = await fetch("/api/payment", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({amount})
+    });
+
+    const data = await res.json();
+
+    const paymentRequest = stripe.paymentRequest({
+        country: 'UA',
+        currency: 'uah',
+        total: { label: 'AutoParts', amount },
+    });
+
+    paymentRequest.on('paymentmethod', async (ev) => {
+        await stripe.confirmCardPayment(data.clientSecret, {
+            payment_method: ev.paymentMethod.id
+        });
+        alert("Оплата успешна!");
+    });
+
+    const elements = stripe.elements();
+    const prButton = elements.create('paymentRequestButton', {
+        paymentRequest
+    });
+
+    prButton.mount(document.body);
+}
+</script>
+
+</body>
+</html>
